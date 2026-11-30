@@ -3,16 +3,16 @@
 export const person = {
   name: 'Stefan Sobek',
   role: 'Lead Customer Solution Manager',
-  roles: ['Projekt- & Programmmanager', 'Agile Master', 'Dozent & Coach'],
+  roles: ['Projekt- & Programmmanager', 'Agile Master', 'KI Engineering', 'Dozent & Coach'],
   location: 'Nettetal · Niederrhein',
   email: 'stefan@sobek.info',
   linkedin: 'https://www.linkedin.com/in/stefansobek/',
   github: 'https://github.com/socke',
   headline: 'Ich bringe komplexe IT-Vorhaben ins Ziel.',
   lead:
-    'Mit klarer Struktur, agilen Teams und über 20 Jahren Erfahrung zwischen Code, Kunde und Hörsaal.',
+    'Mit klarer Struktur, agilen Teams, KI Engineering und über 20 Jahren Erfahrung zwischen Code, Kunde und Hörsaal.',
   description:
-    'Stefan Sobek – Lead Customer Solution Manager, Projekt- und Programmmanager, Agile Master und Dozent aus Nettetal. PMP, PSM II, PMI-ACP, TOGAF.',
+    'Stefan Sobek – Lead Customer Solution Manager, Projekt- und Programmmanager, Agile Master, KI Engineering und Dozent aus Nettetal. PMP, PSM II, PMI-ACP, TOGAF.',
 };
 
 export const quote = {
