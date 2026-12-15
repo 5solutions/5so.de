@@ -25,6 +25,7 @@ Startseite ist das **Terminal**. Die anderen Designs zeigen denselben Inhalt und
 | Abflugtafel | `/design/abflugtafel/` | `src/designs/Abflugtafel.astro` |
 | C64 | `/design/c64/` | `src/designs/C64.astro` |
 | Würfel | `/design/wuerfel/` | `src/designs/Wuerfel.astro` (+ `src/components/Cube.astro`) |
+| Signal | `/design/signal/` | `src/designs/Signal.astro` |
 
 **Startseite wechseln:** in `src/data/designs.ts` `home` auf einen anderen Slug setzen (z. B. `'abflugtafel'`) und neu bauen. Das alte Start-Design wandert dann automatisch unter `/design/<slug>/`.
 

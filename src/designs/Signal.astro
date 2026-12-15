@@ -1,0 +1,319 @@
+---
+// Design "Signal": technisches Datenblatt. Eine Signallinie läuft durch die Seite und verwandelt sich:
+// Oszilloskop-Sinus (Herkunft Kommunikationselektronik) → Bits → fünf Wege (Pólya) → Netzwerk → Zeitachse → neuronales Netz (KI).
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import photo from '../assets/stefan-sobek.jpg';
+import { person, quote, about, stats, focus, experience, projects, certifications, education, languages } from '../data/profile';
+
+// --- signal geometry: every band is 1200×140, enters at (0,70) and leaves at (1200,70) ---
+const W = 1200, M = 70;
+const f = (n: number) => n.toFixed(1);
+
+function sine(cycles: number, amp: number, width = W) {
+  let d = `M0,${M}`;
+  for (let x = 4; x <= width; x += 4) d += ` L${x},${f(M - amp * Math.sin((2 * Math.PI * cycles * x) / W))}`;
+  return d;
+}
+function square(bits: string) {
+  const lead = 60, w = (W - 2 * lead) / bits.length;
+  let d = `M0,${M} H${lead}`;
+  [...bits].forEach((b, i) => (d += ` V${b === '1' ? M - 32 : M + 32} H${f(lead + (i + 1) * w)}`));
+  return `${d} V${M} H${W}`;
+}
+const bits = [...'SS'].map((c) => c.charCodeAt(0).toString(2).padStart(8, '0')).join(''); // 0x5353 – Stefan Sobek
+
+const forkY = [14, 42, 70, 98, 126];
+const fork = forkY.map((y) => `M300,${M} C410,${M} 390,${y} 500,${y} H700 C810,${y} 790,${M} 900,${M}`);
+
+const net = projects.map((p, i) => ({ x: 120 + (i * 960) / (projects.length - 1), y: M + (i % 2 ? 34 : -34), label: p.years.slice(0, 4) }));
+const netPath = `M0,${M} ${net.map((n) => `L${n.x},${n.y}`).join(' ')} L${W},${M}`;
+const netCross = net.slice(0, -2).map((n, i) => `M${n.x},${n.y} L${net[i + 2].x},${net[i + 2].y}`).join(' ');
+
+const now = new Date().getFullYear();
+const years = experience.map((e) => Number(e.from.slice(-4)));
+const y0 = Math.min(...years);
+const tx = (y: number) => 60 + ((y - y0) / (now - y0)) * 1080;
+
+const layers = [1, 3, 5, 5, 3, 1].map((count, li, all) =>
+  Array.from({ length: count }, (_, k) => ({ x: 140 + (li * 920) / (all.length - 1), y: M + (k - (count - 1) / 2) * 26, li })),
+);
+const neuralEdges = layers.slice(0, -1).flatMap((l, i) => l.flatMap((a) => layers[i + 1].map((b) => `M${a.x},${a.y} L${b.x},${b.y}`))).join(' ');
+
+const short = ['Projekte', 'Agile', 'Kunden', 'Lehre', 'Architektur'];
+const symbols = ['t<sub>exp</sub>', 'n<sub>cert</sub>', 'n<sub>team</sub>', 'n<sub>lang</sub>'];
+const origin = education[education.length - 1]; // Ausbildung Kommunikationselektroniker
+---
+<Base design="signal">
+  <header class="top wrap">
+    <a href="#main" class="brand"><span class="dot" aria-hidden="true"></span> sobek.info</a>
+    <span class="rev">Datenblatt · Rev. {now}</span>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="h-hero">
+      <div class="hero-text">
+        <p class="kicker">Lead Customer Solution Manager · {person.roles.join(' · ')}</p>
+        <h1 id="h-hero">{person.name}</h1>
+        <p class="headline">{person.headline}</p>
+        <p class="lead">{person.lead}</p>
+        <p class="cta">
+          <a class="btn primary" href={`mailto:${person.email}`}>Verbindung herstellen</a>
+          <a class="btn" href={person.linkedin}>LinkedIn ↗</a>
+        </p>
+      </div>
+      <figure class="photo">
+        <Image src={photo} alt="Porträt von Stefan Sobek" widths={[280, 560]} sizes="280px" loading="eager" />
+        <figcaption>Abb. 1 · {person.location}</figcaption>
+      </figure>
+    </section>
+
+    <figure class="band scope wrap" aria-hidden="true">
+      <svg viewBox="0 0 1200 140">
+        <clipPath id="clip-scope"><rect width="1200" height="140" /></clipPath>
+        <g clip-path="url(#clip-scope)"><path class="sig run" d={sine(6, 38, 2 * W)} /></g>
+      </svg>
+      <figcaption><span>CH1</span> {origin.from} · {origin.title} · {origin.place}</figcaption>
+    </figure>
+
+    <section id="ueber" class="wrap sec" aria-labelledby="h-ueber">
+      <h2 id="h-ueber"><span class="no">01</span> Herkunft</h2>
+      <div class="cols">
+        <div>{about.map((p) => <p>{p}</p>)}</div>
+        <table class="spec">
+          <caption>Kennwerte</caption>
+          <thead><tr><th>Parameter</th><th>Symbol</th><th>Typ.</th></tr></thead>
+          <tbody>{stats.map((s, i) => <tr><td>{s.label}</td><td set:html={symbols[i]} /><td class="val">{s.value}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </section>
+
+    <figure class="band wrap" aria-hidden="true">
+      <svg viewBox="0 0 1200 140"><path class="sig draw" pathLength="1" d={square(bits)} /></svg>
+      <figcaption><span>CH2</span> 0x5353 · Vom Signal zum Code</figcaption>
+    </figure>
+
+    <section id="schwerpunkte" class="wrap sec" aria-labelledby="h-fokus">
+      <h2 id="h-fokus"><span class="no">02</span> Fünf Wege</h2>
+      <figure class="quote">
+        <blockquote>„{quote.text}“</blockquote>
+        <figcaption>— {quote.author}</figcaption>
+      </figure>
+      <figure class="band inline" aria-hidden="true">
+        <svg viewBox="0 0 1200 140">
+          <path class="sig draw" pathLength="1" d={`M0,${M} H300 M900,${M} H${W}`} />
+          {fork.map((d) => <path class="sig thin draw" pathLength="1" d={d} />)}
+          {forkY.map((y, i) => <text x="600" y={y - 5} class="lbl">{String.fromCharCode(97 + i)}) {short[i]}</text>)}
+        </svg>
+      </figure>
+      <ol class="ways">
+        {focus.map((x, i) => (
+          <li>
+            <span class="no">{String.fromCharCode(97 + i)})</span>
+            <div><h3>{x.title}</h3><p>{x.text}</p><p class="tags">{x.tags.join(' · ')}</p></div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <figure class="band wrap" aria-hidden="true">
+      <svg viewBox="0 0 1200 140">
+        <path class="mesh" d={netCross} />
+        <path class="sig draw" pathLength="1" d={netPath} />
+        {net.map((n) => <g><circle class="node" cx={n.x} cy={n.y} r="8" /><text class="lbl" x={n.x} y={n.y + (n.y < M ? -16 : 28)} text-anchor="middle">{n.label}</text></g>)}
+      </svg>
+      <figcaption><span>NET</span> {projects.length} Knoten · ausgewählte Projekte</figcaption>
+    </figure>
+
+    <section id="projekte" class="wrap sec" aria-labelledby="h-projekte">
+      <h2 id="h-projekte"><span class="no">03</span> Projekte</h2>
+      <div class="projects">
+        {projects.map((p) => (
+          <article>
+            <p class="meta">{p.years} · {p.domain}</p>
+            <h3>{p.link ? <a href={p.link}>{p.title} ↗</a> : p.title}</h3>
+            <p class="role">{p.role}</p>
+            <p>{p.text}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <figure class="band wrap" aria-hidden="true">
+      <svg viewBox="0 0 1200 140">
+        <path class="sig draw" pathLength="1" d={`M0,${M} H${W}`} />
+        {years.map((y) => <g><path class="tick" d={`M${f(tx(y))},${M - 26} V${M + 26}`} /><text class="lbl" x={f(tx(y))} y={M + 46} text-anchor="middle">{y}</text></g>)}
+        <circle class="now" cx={f(tx(now))} cy={M} r="7" />
+      </svg>
+      <figcaption><span>t</span> {y0} → {now}</figcaption>
+    </figure>
+
+    <section id="werdegang" class="wrap sec" aria-labelledby="h-werdegang">
+      <h2 id="h-werdegang"><span class="no">04</span> Werdegang</h2>
+      <div class="cols">
+        <ol class="timeline">
+          {experience.map((e) => <li><span class="when">{e.from} – {e.to}</span><strong>{e.company}</strong><span>{e.role}</span></li>)}
+        </ol>
+        <div>
+          <h3 class="mini">Ausbildung</h3>
+          <ul class="plain">{education.map((e) => <li><span class="when">{e.from} – {e.to}</span><strong>{e.title}</strong><span>{e.place}</span></li>)}</ul>
+          <h3 class="mini">Konformität</h3>
+          <ul class="certs">{certifications.map((c) => <li><strong>{c.name}</strong><span>{c.issuer} · {c.date}</span></li>)}</ul>
+          <h3 class="mini">Schnittstellen</h3>
+          <ul class="plain">{languages.map((l) => <li><strong>{l.name}</strong><span>{l.level}</span></li>)}</ul>
+        </div>
+      </div>
+    </section>
+
+    <figure class="band wrap" aria-hidden="true">
+      <svg viewBox="0 0 1200 140">
+        <path class="mesh" d={neuralEdges} />
+        <path class="sig draw" pathLength="1" d={`M0,${M} H${layers[0][0].x} M${layers[5][0].x},${M} H${W}`} />
+        {layers.flat().map((n) => <circle class="neuron" cx={n.x} cy={n.y} r="7" style={`animation-delay:${n.li * 0.25}s`} />)}
+      </svg>
+      <figcaption><span>NN</span> Nächste Stufe</figcaption>
+    </figure>
+
+    <section class="wrap sec next" aria-labelledby="h-next">
+      <h2 id="h-next"><span class="no">05</span> KI Engineering</h2>
+      <p class="status"><span class="dot" aria-hidden="true"></span> Status: aktiv</p>
+    </section>
+
+    <figure class="band wrap" aria-hidden="true">
+      <svg viewBox="0 0 1200 140"><path class="sig draw" pathLength="1" d={`M0,${M} H1080`} /><circle class="plug" cx="1100" cy={M} r="12" /></svg>
+    </figure>
+
+    <section id="kontakt" class="wrap sec contact" aria-labelledby="h-kontakt">
+      <h2 id="h-kontakt"><span class="no">06</span> Verbindung herstellen</h2>
+      <p>Projekte, Vorträge, Trainings – oder einfach Austausch über gute Zusammenarbeit.</p>
+      <p class="cta">
+        <a class="btn primary" href={`mailto:${person.email}`}>{person.email}</a>
+        <a class="btn" href={person.linkedin}>LinkedIn ↗</a>
+        <a class="btn" href={person.github}>GitHub ↗</a>
+      </p>
+    </section>
+  </main>
+
+  <footer class="foot wrap">
+    <span>© {now} {person.name}</span>
+    <a href="/impressum/">Impressum</a>
+    <a href="/datenschutz/">Datenschutz</a>
+  </footer>
+</Base>
+
+<style is:global>
+  :root[data-design="signal"] {
+    color-scheme: light;
+    --paper: #f7f7f4; --ink: #111418; --mute: #5b6270; --line: #d9dbe0; --sig: #0b5fff; --hot: #ff4f1f;
+    --sans: 'Inter Variable', system-ui, sans-serif; --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  }
+  [data-design="signal"] body {
+    background-color: var(--paper);
+    background-image: linear-gradient(rgb(17 20 24 / .035) 1px, transparent 1px), linear-gradient(90deg, rgb(17 20 24 / .035) 1px, transparent 1px);
+    background-size: 24px 24px; color: var(--ink); font: 400 1rem/1.65 var(--sans);
+  }
+  [data-design="signal"] a { color: inherit; }
+  [data-design="signal"] :focus-visible { outline: 2px solid var(--sig); outline-offset: 3px; }
+</style>
+
+<style>
+  .wrap { max-width: 72rem; margin: 0 auto; padding-left: clamp(1rem, 4vw, 2rem); padding-right: clamp(1rem, 4vw, 2rem); }
+  .top { display: flex; justify-content: space-between; align-items: center; padding-top: 1.25rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: .6rem; font: 600 .95rem var(--mono); text-decoration: none; }
+  .dot { width: .6rem; height: .6rem; border-radius: 50%; background: var(--sig); box-shadow: 0 0 0 4px rgb(11 95 255 / .15); display: inline-block; }
+  .rev { font: .75rem var(--mono); color: var(--mute); letter-spacing: .06em; text-transform: uppercase; }
+
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: clamp(1.5rem, 5vw, 4rem); align-items: end; padding-top: clamp(2.5rem, 7vw, 5rem); padding-bottom: 1.5rem; }
+  .kicker { font: .78rem/1.5 var(--mono); color: var(--mute); margin: 0 0 1.25rem; }
+  h1 { font: 800 clamp(2.8rem, 8vw, 5.6rem)/.95 var(--sans); letter-spacing: -.045em; margin: 0; }
+  .headline { font: 600 clamp(1.25rem, 2.6vw, 1.6rem)/1.3 var(--sans); margin: 1.5rem 0 .5rem; letter-spacing: -.015em; }
+  .lead { color: var(--mute); font-size: 1.05rem; max-width: 36rem; margin: 0 0 1.75rem; }
+  .cta { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0; }
+  .btn { font: 600 .85rem var(--mono); text-decoration: none; padding: .75rem 1.1rem; border: 1.5px solid var(--ink); border-radius: 3px; transition: background .15s, color .15s; overflow-wrap: anywhere; }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+  .btn.primary { background: var(--sig); border-color: var(--sig); color: #fff; }
+  .btn.primary:hover { background: var(--ink); border-color: var(--ink); }
+  .photo { margin: 0; }
+  .photo img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border: 1px solid var(--line); filter: grayscale(.35) contrast(1.05); }
+  .photo figcaption, .band figcaption { font: .72rem var(--mono); color: var(--mute); margin-top: .5rem; }
+
+  .band { margin-top: 1rem; margin-bottom: 1rem; }
+  .band svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .band figcaption span { display: inline-block; background: var(--ink); color: var(--paper); padding: 0 .4rem; margin-right: .4rem; border-radius: 2px; }
+  .band.inline { padding: 0; margin: 2rem 0; }
+  .scope svg { background:
+      linear-gradient(rgb(11 95 255 / .10) 1px, transparent 1px) 0 0 / 100% 25%,
+      linear-gradient(90deg, rgb(11 95 255 / .10) 1px, transparent 1px) 0 0 / 10% 100%,
+      #fff;
+    border: 1px solid var(--line); border-radius: 4px; }
+  .sig { fill: none; stroke: var(--sig); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .sig.thin { stroke-width: 1.75; }
+  .run { animation: run 6s linear infinite; }
+  @keyframes run { to { transform: translateX(-1200px); } }
+  .mesh { fill: none; stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .tick { stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .lbl { font: 600 13px var(--mono); fill: var(--mute); }
+  .node { fill: #fff; stroke: var(--sig); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+  .now, .plug { fill: var(--hot); animation: pulse 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .neuron { fill: #fff; stroke: var(--sig); stroke-width: 2; vector-effect: non-scaling-stroke; animation: fire 2.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: scale(1.35); opacity: .7; } }
+  @keyframes fire { 0%, 60%, 100% { fill: #fff; } 20% { fill: var(--sig); } }
+  /* path draws itself while scrolling into view; dash only lives in the keyframes so it is fully drawn without animation */
+  @supports (animation-timeline: view()) {
+    .draw { animation: draw linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
+    @keyframes draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+  }
+
+  .sec { padding-top: 2rem; padding-bottom: 2rem; }
+  h2 { font: 800 clamp(1.8rem, 4vw, 2.6rem)/1.1 var(--sans); letter-spacing: -.03em; margin: 0 0 1.75rem; display: flex; align-items: baseline; gap: .9rem; }
+  h2 .no, .ways .no { font: 600 .85rem var(--mono); color: var(--sig); }
+  h3 { font-size: 1.05rem; line-height: 1.3; margin: 0 0 .35rem; }
+  .cols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
+  .cols p { margin: 0 0 1rem; max-width: 64ch; }
+
+  .spec { width: 100%; border-collapse: collapse; font-size: .88rem; background: #fff; border: 1px solid var(--line); }
+  .spec caption { text-align: left; font: 600 .72rem var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--mute); padding-bottom: .5rem; }
+  .spec th { font: 600 .7rem var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--mute); text-align: left; background: var(--paper); }
+  .spec th, .spec td { padding: .55rem .75rem; border-bottom: 1px solid var(--line); }
+  .spec td:nth-child(2) { font: .85rem var(--mono); font-style: italic; }
+  .spec .val { font: 700 1.05rem var(--mono); color: var(--sig); text-align: right; }
+
+  .quote { margin: 0; padding-left: 1.25rem; border-left: 3px solid var(--sig); max-width: 46rem; }
+  .quote blockquote { margin: 0; font: 600 clamp(1.15rem, 2.4vw, 1.4rem)/1.4 var(--sans); }
+  .quote figcaption { font: .8rem var(--mono); color: var(--mute); margin-top: .5rem; }
+  .ways { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 3rem; }
+  .ways li { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); }
+  .ways p { margin: 0 0 .4rem; color: var(--mute); }
+  .tags { font: .75rem var(--mono); color: var(--ink) !important; }
+
+  .projects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .projects article { background: #fff; padding: 1.25rem; }
+  .projects p { margin: 0; color: var(--mute); font-size: .92rem; }
+  .projects .meta { font: .72rem var(--mono); color: var(--sig); margin-bottom: .6rem; }
+  .projects .role { color: var(--ink); font-weight: 600; font-size: .85rem; margin-bottom: .5rem; }
+  .projects a { text-decoration-color: var(--sig); }
+
+  .timeline, .plain, .certs { list-style: none; padding: 0; margin: 0 0 1.5rem; display: grid; gap: .9rem; }
+  .timeline { border-left: 2px solid var(--ink); padding-left: 1.1rem; }
+  .timeline li, .plain li, .certs li { display: flex; flex-direction: column; }
+  .timeline li span:last-child, .plain li span:last-child, .certs li span { color: var(--mute); font-size: .85rem; }
+  .when { font: .75rem var(--mono) !important; color: var(--sig) !important; }
+  .mini { font: 600 .72rem var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--mute); margin: 0 0 .75rem; }
+  .certs { gap: .55rem; }
+  .certs strong { font-size: .92rem; }
+
+  .next h2 { margin-bottom: .5rem; }
+  .status { display: flex; align-items: center; gap: .6rem; font: .85rem var(--mono); color: var(--mute); margin: 0; }
+  .contact > p:not(.cta) { color: var(--mute); max-width: 40rem; }
+  .foot { display: flex; flex-wrap: wrap; gap: 1.5rem; padding-top: 2rem; padding-bottom: 3rem; border-top: 1px solid var(--line); margin-top: 2rem; font: .78rem var(--mono); color: var(--mute); }
+
+  @media (max-width: 860px) {
+    .hero, .cols { grid-template-columns: minmax(0, 1fr); }
+    .photo { max-width: 13rem; order: -1; }
+    .ways, .projects { grid-template-columns: minmax(0, 1fr); }
+    .rev { display: none; }
+    .lbl { display: none; } /* too small once the band scales down; the lists carry the same info */
+  }
+</style>

@@ -7,6 +7,7 @@ export const designs = [
   { slug: 'terminal', name: 'Terminal' },
   { slug: 'c64', name: 'C64' },
   { slug: 'wuerfel', name: 'Würfel' },
+  { slug: 'signal', name: 'Signal' },
 ] as const;
 
 export type DesignSlug = (typeof designs)[number]['slug'];
