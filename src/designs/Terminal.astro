@@ -5,9 +5,7 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import photo from '../assets/stefan-sobek.jpg';
 import { person, quote, about, stats, focus, experience, projects, certifications, education, languages } from '../data/profile';
-import { designs, designUrl } from '../data/designs';
 
-const others = designs.filter((d) => d.slug !== 'terminal');
 
 const ps = 'stefan@sobek.info:~$';
 const commands = [
@@ -19,7 +17,6 @@ const commands = [
   { cmd: 'certs', text: 'Zertifizierungen & Sprachen' },
   { cmd: 'quote', text: 'Leitmotiv' },
   { cmd: 'contact', text: 'Kontakt' },
-  { cmd: 'design', text: 'Diese Seite in anderen Designs' },
   { cmd: 'clear', text: 'Bildschirm leeren' },
 ];
 ---
@@ -136,16 +133,6 @@ const commands = [
           </ul>
           <p class="g">→ Projekte, Vorträge, Trainings – oder einfach Austausch. Ich freu mich.</p>
         </section>
-
-        <section class="out" data-cmd="design" aria-labelledby="h-design">
-          <p class="cmdline"><span class="ps">{ps}</span> design --list</p>
-          <h2 id="h-design" class="sr">Andere Designs</h2>
-          <ul class="contact">
-            <li><span class="g">* terminal   </span> <span class="c">(aktiv)</span></li>
-            {others.map((d) => <li><span class="c">  {d.slug.padEnd(11, ' ')}</span> <a href={designUrl(d.slug)}>{d.name} ansehen →</a></li>)}
-          </ul>
-          <p class="c">Gleicher Inhalt, andere Optik. Zurück geht's über den Umschalter unten rechts.</p>
-        </section>
       </div>
 
       <form id="prompt" class="prompt js-only" autocomplete="off">
@@ -161,7 +148,6 @@ const commands = [
       <span>© {new Date().getFullYear()} {person.name}</span>
       <a href="/impressum/">impressum</a>
       <a href="/datenschutz/">datenschutz</a>
-      <span>design: {others.map((d, i) => <>{i > 0 && ' · '}<a href={designUrl(d.slug)}>{d.slug}</a></>)}</span>
     </footer>
   </main>
 </Base>
@@ -180,7 +166,7 @@ const commands = [
   });
   const alias: Record<string, string> = {
     hilfe: 'help', '?': 'help', ls: 'help', ueber: 'about', 'über': 'about', 'cat': 'about', neofetch: 'whoami',
-    schwerpunkte: 'skills', projekte: 'projects', werdegang: 'career', zertifikate: 'certs', kontakt: 'contact', fortune: 'quote', cls: 'clear', theme: 'design', designs: 'design',
+    schwerpunkte: 'skills', projekte: 'projects', werdegang: 'career', zertifikate: 'certs', kontakt: 'contact', fortune: 'quote', cls: 'clear',
   };
   const history: string[] = [];
   let hi = 0;

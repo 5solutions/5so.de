@@ -6,7 +6,6 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import photo from '../assets/stefan-sobek.jpg';
 import { person, quote, about, stats, focus, experience, projects, certifications, education, languages } from '../data/profile';
-import { designs, designUrl } from '../data/designs';
 
 const up = (s: string) => s.toUpperCase();
 const flight = (years: string) => `SO ${years.slice(2, 4)}${years.length > 4 ? years.slice(-2) : '00'}`;
@@ -190,7 +189,6 @@ const tiles = (s: string) => up(s).split(' ');
     <span>© {new Date().getFullYear()} {person.name}</span>
     <a href="/impressum/">Impressum</a>
     <a href="/datenschutz/">Datenschutz</a>
-    <span class="alt">Andere Designs: {designs.filter((d) => d.slug !== 'abflugtafel').map((d, i) => <>{i > 0 && ' · '}<a href={designUrl(d.slug)}>{d.name}</a></>)}</span>
   </footer>
 </Base>
 

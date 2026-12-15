@@ -1,6 +1,6 @@
 // Which design is the homepage, and which alternatives exist.
 // To switch the homepage: change `home` to another slug, then `npm run build`.
-export const home = 'abflugtafel';
+export const home = 'terminal';
 
 export const designs = [
   { slug: 'abflugtafel', name: 'Abflugtafel' },

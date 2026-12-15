@@ -17,16 +17,16 @@ Alle Texte (Profil, Schwerpunkte, Projekte, Stationen, Zertifikate) stehen in **
 
 ## Designs
 
-Startseite ist die **Abflugtafel**. Die anderen Designs zeigen denselben Inhalt und bleiben als Option erreichbar (mit Umschalter unten rechts, `noindex`, canonical auf `/`):
+Startseite ist das **Terminal**. Die anderen Designs zeigen denselben Inhalt und sind nur über ihre URL erreichbar – auf der Seite verlinkt nichts dorthin (`noindex`, canonical auf `/`):
 
 | Design | URL | Datei |
 | --- | --- | --- |
-| Terminal | `/design/terminal/` | `src/designs/Terminal.astro` |
-| Abflugtafel (Startseite) | `/` | `src/designs/Abflugtafel.astro` |
+| Terminal (Startseite) | `/` | `src/designs/Terminal.astro` |
+| Abflugtafel | `/design/abflugtafel/` | `src/designs/Abflugtafel.astro` |
 | C64 | `/design/c64/` | `src/designs/C64.astro` |
 | Würfel | `/design/wuerfel/` | `src/designs/Wuerfel.astro` (+ `src/components/Cube.astro`) |
 
-**Startseite wechseln:** in `src/data/designs.ts` `home` auf einen anderen Slug setzen (z. B. `'terminal'`) und neu bauen. Das alte Start-Design wandert dann automatisch unter `/design/<slug>/`.
+**Startseite wechseln:** in `src/data/designs.ts` `home` auf einen anderen Slug setzen (z. B. `'abflugtafel'`) und neu bauen. Das alte Start-Design wandert dann automatisch unter `/design/<slug>/`.
 
 **Neues Design hinzufügen:** Datei in `src/designs/` anlegen (`<Base design="slug">`), in `src/designs/index.ts` und `src/data/designs.ts` eintragen.
 

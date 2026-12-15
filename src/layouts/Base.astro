@@ -2,7 +2,7 @@
 import { person, certifications } from '../data/profile';
 import photo from '../assets/stefan-sobek.jpg';
 import { getImage } from 'astro:assets';
-import { designs, home, designUrl } from '../data/designs';
+import { home } from '../data/designs';
 
 interface Props {
   title?: string;
@@ -49,14 +49,6 @@ const jsonLd = {
   <body>
     <a class="skip" href="#main">Zum Inhalt springen</a>
     <slot />
-    {isAlt && (
-      <nav class="switcher" aria-label="Design wählen">
-        <span>Design</span>
-        {designs.map((d) => (
-          <a href={designUrl(d.slug)} aria-current={d.slug === design ? 'page' : undefined}>{d.name}</a>
-        ))}
-      </nav>
-    )}
   </body>
 </html>
 
@@ -76,19 +68,4 @@ const jsonLd = {
     background: #000; color: #fff; padding: .6rem 1rem; border-radius: .4rem;
   }
   .skip:focus { top: 1rem; }
-  .switcher {
-    position: fixed; right: 1rem; bottom: 1rem; z-index: 50;
-    display: flex; align-items: center; gap: .25rem;
-    padding: .35rem .4rem .35rem .8rem; border-radius: 999px;
-    background: rgb(20 20 24 / .9); color: #fff; backdrop-filter: blur(8px);
-    font: 500 .8rem/1 system-ui, sans-serif; box-shadow: 0 6px 24px rgb(0 0 0 / .25);
-  }
-  .switcher span { margin-right: .3rem; opacity: .7; }
-  .switcher { flex-wrap: wrap; justify-content: flex-end; max-width: calc(100vw - 2rem); border-radius: 1.2rem; }
-  nav.switcher a {
-    display: grid; place-items: center; height: 2rem; padding: 0 .7rem; border-radius: 999px;
-    color: #fff; text-decoration: none;
-  }
-  .switcher a:hover { background: rgb(255 255 255 / .15); }
-  .switcher a[aria-current] { background: #fff; color: #000; }
 </style>
